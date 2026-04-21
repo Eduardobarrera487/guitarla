@@ -12,11 +12,23 @@ function App() {
 
     const itemExist = cart.findIndex(cartItem => cartItem.id === item.id)
     console.log(itemExist)
-    setCart(prevCart => [...prevCart, item])
+    if(itemExist >= 0) {
+      const updatedCart = [...cart]
+      updatedCart[itemExist].quantity++
+      setCart(updatedCart)
+      console.log(cart)
+    }else{
+      item.quantity = 1
+      setCart(prevCart => [...prevCart, item])
+      console.log(cart)
+    }
+    
   }
   return (
     <>
-      <Header />
+      <Header 
+        cart = {cart}
+      />
       
 
       <main className="container-xl mt-5">
