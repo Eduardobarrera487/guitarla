@@ -1,12 +1,21 @@
-import { createRef, useState } from 'react'
+import { createRef, useState, useEffect } from 'react'
 import Header from './components/Header.jsx'
 import Guitar from './components/Guitar.jsx'
 import { db } from './data/db.js'
 
 function App() {
-   
+  const initialCart = () => {
+    const storedCart = localStorage.getItem('cart')
+    return storedCart ? JSON.parse(storedCart) : []
+  }
+
   const [data, setData] = useState(db)
-  const [cart, setCart] = useState([])
+  const [cart, setCart] = useState(initialCart)
+
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(cart))
+
+  }, [cart])
 
   function addToCart(item) {
 
@@ -47,9 +56,16 @@ function App() {
   function decreaseQuantity(id){
     const updatedCart = cart.map(item => {
       if(item.id === id) {
-        return {
-          ...item,
-          quantity: item.quantity - 1
+        if(item.quantity > 1) {
+          return {
+            ...item,
+            quantity: item.quantity - 1
+          }
+        } else if(item.quantity === 1) {
+          return {
+            ...item,
+            quantity: 0
+          }
         }
       }
       return item
@@ -58,6 +74,11 @@ function App() {
     setCart(updatedCart)
   }
 
+  function clearCart() {
+    setCart([])
+  }
+
+  
   return (
     <>
       <Header 
@@ -65,6 +86,7 @@ function App() {
         removeFromCart = {removeFromCart}
         increaseQuantity = {increaseQuantity}
         decreaseQuantity = {decreaseQuantity}
+        clearCart = {clearCart}
       />
       
 
